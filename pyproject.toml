@@ -13,7 +13,7 @@ dependencies = [
     "numpy==2.3.4", "scipy>=1.13", "warp_lang==1.9.0",
     "mujoco==3.3.7", "mujoco-mjx==3.3.7",
     "jax==0.8.0", "flax==0.12.0", "jaxlie",
-    "torch==2.8.0", "ml_collections", "onnxruntime<1.24",
+    "torch==2.13.0", "ml_collections", "onnxruntime<1.24",
     "dm_tree", "pygame", "tyro", "tqdm",
     "loop_rate_limiters", "colorlog", "pillow",
     "opencv-python==4.11.0.86", "imageio", "imageio-ffmpeg",
