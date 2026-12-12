@@ -24,11 +24,11 @@ dependencies = [
 cuda = [
     "jax-cuda12-plugin==0.8.0", "onnxruntime-gpu<1.24",
     "scikit-learn", "pandas", "matplotlib",
-    "gradio==6.11.0", "ipdb", "httpx[socks]", "PyOpenGL-accelerate",
+    "gradio==6.16.0", "ipdb", "httpx[socks]", "PyOpenGL-accelerate",
 ]
 cpu = [
     "scikit-learn", "pandas", "matplotlib",
-    "gradio==6.11.0", "ipdb", "httpx[socks]", "PyOpenGL-accelerate",
+    "gradio==6.16.0", "ipdb", "httpx[socks]", "PyOpenGL-accelerate",
 ]
 
 [tool.setuptools]
