@@ -1,18 +1,18 @@
 <div align="center">
 
-# 🤖 Humanoid-GPT
+# 🎾 G1 Tennis Sim
 
-### [CVPR 2026] Scaling Data and Structure for Zero-Shot Motion Tracking
+### Unitree G1 Humanoid Tennis Motion Tracking & MJX Residual RL Simulation
 
 <p align="center">
-  <a href="https://cvpr.thecvf.com/Conferences/2026"><img src="https://img.shields.io/badge/CVPR-2026-4b44ce.svg?style=flat-square" alt="CVPR 2026"></a>
-  <a href="https://arxiv.org/abs/2606.03985"><img src="https://img.shields.io/badge/arXiv-2606.03985-b31b1b.svg?style=flat-square" alt="arXiv"></a>
-  <a href="https://qizekun.github.io/Humanoid-GPT/"><img src="https://img.shields.io/badge/Project-Page-blue.svg?style=flat-square" alt="Project Page"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green.svg?style=flat-square" alt="License"></a>
+  <img src="https://img.shields.io/badge/Simulator-MuJoCo%20%2F%20MJX-blue.svg?style=flat-square" alt="MuJoCo / MJX">
+  <img src="https://img.shields.io/badge/Robot-Unitree%20G1%20(29%20DOF)-orange.svg?style=flat-square" alt="Unitree G1">
+  <a href="https://arxiv.org/abs/2606.03985"><img src="https://img.shields.io/badge/Base-Humanoid--GPT%20(CVPR%202026)-4b44ce.svg?style=flat-square" alt="Humanoid-GPT Base"></a>
 </p>
 
 <p align="center">
-  <img src="storage/assets/teaser.png" width="100%" alt="Humanoid-GPT Teaser">
+  <img src="storage/assets/teaser.png" width="100%" alt="Unitree G1 Motion Tracking Teaser">
 </p>
 
 </div>
@@ -21,37 +21,25 @@
 
 ## 📖 Overview
 
-**Humanoid-GPT** is the first **GPT-style humanoid motion Transformer** trained with causal attention on a billion-scale motion corpus for whole-body control. Unlike prior shallow MLP trackers constrained by scarce data and an agility–generalization trade-off, Humanoid-GPT is pre-trained on a **2B-frame retargeted corpus** that unifies all major mocap datasets with large-scale in-house recordings.
+**G1 Tennis Sim** is a physics-based humanoid tennis simulation and residual reinforcement learning (RL) testbed for the **29-DOF Unitree G1** humanoid robot, built on top of the frozen whole-body motion-tracking base from **[Humanoid-GPT (CVPR 2026)](https://qizekun.github.io/Humanoid-GPT/)**.
 
-<details>
-<summary><b>🔬 Key Contributions</b></summary>
+This repository extends the upstream motion-tracking inference stack with:
 
-- **Billion-Scale Pre-Training**: First to scale humanoid motion learning to 2B frames
-- **GPT-Style Architecture**: Causal Transformer with Rotary Position Embeddings (RoPE)
-- **Zero-Shot Generalization**: Track arbitrary unseen motions without fine-tuning
-
-</details>
-
-### ✨ Highlights
-
-| Feature             | Description                                                               |
-|---------------------|---------------------------------------------------------------------------|
-| 🧠 **Architecture** | Causal Transformer with RoPE, supporting variable-length motion sequences |
-| 📊 **Scale**        | Pre-trained on 2B motion frames from unified mocap datasets               |
-| 🎯 **Zero-Shot**    | Unprecedented generalization to unseen motions and tasks                  |
-| 🤖 **Platform**     | Optimized for Unitree G1 humanoid robot (29 DOF whole-body)               |
-| ⚡  **Speed**        | GPU-accelerated simulation with MuJoCo-MJX                                |
+- **Racket, Ball & Court Physics in MuJoCo / MJX**: Full ball trajectory simulation, racket-face orientation calibration, net geometry (`x = 3.0 m`), and offscreen demo recording.
+- **Progressive Tennis State-Machine Controllers (`V0` → `V3`)**: Stationary swing timing (`tennis_v0_stationary.py`), robust ball-trajectory prediction (`tennis_v1_robust.py`), clip selection (`tennis_v2_clipselect.py`), and walk-to-intercept (`tennis_v3_walk_intercept.py`).
+- **GPU-Batched MJX / JAX Residual PPO (`rl/`)**: Flax port of the frozen ONNX tracking policy (`pns_wo_priv264`, `136→2048→1024→512→29 + SiLU`), JAX ball observation & intercept pipeline (`rl/ball_obs_jax.py`), batched MJX tennis environment (`rl/tennis_env.py`), and right-wrist 3-DOF residual PPO (`rl/residual.py`, `rl/train_ppo.py`).
+- **Rigorous Benchmarking & Failure Analysis**: Controlled 1,000-ball evaluations against [LATENT (arXiv:2603.12686v1)](https://arxiv.org/abs/2603.12686) under matched `SR@2.5m` definitions (`docs/LATENT_SR_COMPARISON.md`), diagnosing wrist-only action-authority limits to guide Stage-3 design (`docs/RL_STAGE3_PLAN.md`).
 
 ---
 
-## TODO
+## 📊 Key Experimental Findings
 
-The following features are planned for future implementation:
-
-- ✅ Inference & deployment code.
-- ✅ Pre-trained model checkpoints (storage/ckpts/).
-- Training code.
-- Training data.
+| Experiment / Metric | Result | Notes & Reference |
+|---|---|---|
+| **V1 Zero-Residual Baseline** | **62.0%** contact rate | 200-ball probe (`σ = 5 mm`), frozen `pns_wo_priv264` (`docs/RL_STAGE1.md`) |
+| **Stage-1/2 Wrist Residual PPO** (`ACTION_R_DIM=3`) | **96.2%** contact rate (`962/1000`) | Strong contact boost; over-net rate (`landing_x > 3.0 m`): **51.8%** (`518/1000`) |
+| **Target Accuracy (`SR@2.5m`, LATENT-matched)** | **15.6%** all / **26.3%** over-net | Mean landing distance **4.54 m** (over-net **3.68 m**); `1000`-ball evaluation (`docs/LATENT_SR_COMPARISON.md`) |
+| **Diagnostic Takeaway** | Structural action-authority gap | Right-wrist 3-DOF reachable set covers only **8.1%** of the target box; motivates Stage-3 whole-body/trajectory-level authority (`docs/RL_STAGE3_PLAN.md`) |
 
 ---
 
@@ -59,106 +47,107 @@ The following features are planned for future implementation:
 
 ### Prerequisites
 
-- NVIDIA GPU with CUDA 12.x
-- **MacOS** is also supported for testing if you skip **jax[cuda12]** and use **mjpython** (e.g. `mjpython -m scripts.app`).
-- Conda / Miniconda
+- Python `3.11` or `3.12` (managed via [`uv`](https://docs.astral.sh/uv/) or Conda)
+- NVIDIA GPU with CUDA 12.x for GPU-accelerated MJX training (macOS / CPU supported for unit tests & visualization via `mjpython`)
 
 ### Quick Start
 
 ```bash
-git clone https://github.com/GalaxyGeneralRobotics/Humanoid-GPT.git
-cd Humanoid-GPT
+git clone https://github.com/HUAN2022A/g1-tennis-sim.git
+cd g1-tennis-sim
 
-conda create -n h-gpt python=3.12 -y
-conda activate h-gpt
+# Recommended (uv)
+uv sync --extra cuda   # or: uv sync --extra cpu
 
-pip install -e ".[cuda]"     # or ".[cpu]" on MacOS, or "." for real robot deploy-only
+# Alternative (pip / conda)
+pip install -e ".[cuda]"   # or ".[cpu]" on macOS/CPU
 ```
 
-On MacOS, use `mjpython` instead of `python` for the MuJoCo viewer (e.g. `mjpython -m scripts.app`).
-
-### 🔧 G1 Hardware Version
-
-We support multiple Unitree G1 hardware versions via the `G1_VERSION` env var (default `5010`). The asset folder `storage/assets/unitree_g1_${G1_VERSION}/` is selected automatically:
-
-```bash
-G1_VERSION=5010 python -m scripts.inference ...                   # default: 5010
-```
+> **Note (GPU precision)**: When running JAX/MJX training or regression tests on NVIDIA Ada/Ampere GPUs, set `JAX_DEFAULT_MATMUL_PRECISION=highest` so the Flax port of the frozen tracking policy matches ONNX f64 reference precision (`~1e-5` instead of TF32 drift).
 
 ---
 
-## 🚀 Inference & Evaluation
+## 🚀 Usage
 
-A pre-trained tracking policy (`.onnx`) and a sample trajectory under
-`storage/test/` are all you need to get started.
+### 1. Tennis Simulation & State-Machine Scripts
+
+```bash
+# Stationary / robust / clip-selection / walk-to-intercept tennis scripts
+uv run python scripts/tennis_v0_stationary.py
+uv run python scripts/tennis_v1_robust.py
+uv run python scripts/tennis_v2_clipselect.py
+uv run python scripts/tennis_v3_walk_intercept.py
+
+# Hit-rate test & offscreen demo video recorder
+uv run python scripts/tennis_hit_test.py
+uv run python scripts/record_tennis_demo.py
+```
+
+### 2. MJX Residual PPO Training, Evaluation & Regression Tests
+
+```bash
+# Smoke test (verify calibration trajectory & finite losses)
+JAX_DEFAULT_MATMUL_PRECISION=highest uv run python rl/train_ppo.py --smoke
+
+# Full RL regression suite
+JAX_DEFAULT_MATMUL_PRECISION=highest uv run python tests/test_rl_ball.py
+JAX_DEFAULT_MATMUL_PRECISION=highest uv run python tests/test_rl_env.py
+JAX_DEFAULT_MATMUL_PRECISION=highest uv run python tests/test_rl_policy.py
+JAX_DEFAULT_MATMUL_PRECISION=highest uv run python tests/test_rl_train.py
+
+# Train residual PPO policy on GPU
+JAX_DEFAULT_MATMUL_PRECISION=highest uv run python rl/train_ppo.py \
+  --train --num-envs 512 --total-iters 2000 --eval-interval 10 --eval-balls 200 --seed 0
+
+# Evaluate a saved checkpoint
+JAX_DEFAULT_MATMUL_PRECISION=highest uv run python rl/train_ppo.py \
+  --eval --ckpt storage/ckpts/rl/residual_ppo.pkl --n-balls 200
+```
+
+### 3. Upstream Humanoid-GPT Motion Tracking & Deployment
 
 ```bash
 # Interactive Gradio demo
 python -m scripts.app
 
-# Track a single motion / a folder of motions
-python -m scripts.inference --onnx_track storage/ckpts/pns_wo_priv264.onnx --track_dir storage/test
+# Track motion trajectories with the ONNX policy
+G1_VERSION=5010 python -m scripts.inference --onnx_track storage/ckpts/pns_wo_priv264.onnx --track_dir storage/test
 
-# Parallel evaluation over a folder of trajectories
-python -m scripts.eval_parallel --onnx_track storage/ckpts/pns_wo_priv264.onnx \
-    --track_dir storage/test --workers 32 --privileged
-
-# Visualize a reference trajectory
+# Parallel evaluation & visualization
+python -m scripts.eval_parallel --onnx_track storage/ckpts/pns_wo_priv264.onnx --track_dir storage/test --workers 32 --privileged
 python -m scripts.vis --path storage/test
 ```
 
-The expected motion format is a `.npz` containing either `qpos` directly, or
-`root_pos` / `root_rot` / `dof_pos` arrays. To convert retargeted mocap into
-the keypoint representation the policy consumes:
-
-```bash
-python tracking/convert_qpos2kpt.py --mocap_npz <mocap_path.npz> --debug   # single file (debug viz)
-python tracking/convert_parallel.py --src_dir <in_dir> --save_dir <out_dir> --num_workers 32
-```
+Real-robot deployment guides remain available under [`deploy/DEPLOY.md`](deploy/DEPLOY.md).
 
 ---
 
-## 🤖 Real-Robot Deployment
+## 📁 Project Structure & Documentation
 
-Deployment on Unitree G1 is split into sub-modules under `deploy/` — start with
-**[`deploy/DEPLOY.md`](deploy/DEPLOY.md)** for install / SDK setup, then:
-
-```bash
-# Simulation
-python -m deploy.play_track --track-dir storage/test
-
-# Real robot
-python -m deploy.play_track --real --net <nic_name>
+```text
+g1-tennis-sim/
+├── rl/            # MJX/JAX tennis environment, ball obs, frozen Flax policy, wrist residual PPO
+├── scripts/       # Tennis V0–V3 controllers, demo recorder, ONNX export, inference & Gradio app
+├── tracking/      # Humanoid-GPT ONNX policy wrapper, keypoint conversion & tracking metrics
+├── docs/          # Experiment reports, RL Stage-1/3 plans, LATENT SR@2.5m comparison & handoffs
+├── tests/         # Regression tests for ball kinematics, MJX env, Flax↔ONNX parity & PPO
+├── deploy/        # Unitree G1 simulation & real-robot deployment modules
+├── utils/         # MuJoCo / MJX utilities, transforms, rendering
+└── storage/       # G1 robot assets, checkpoints & test trajectories
 ```
 
-- 🖥️ [`onboard_deploy/`](deploy/onboard_deploy/DEPLOY_ONBOARD.md) — on-board (Jetson Orin) deploy.
-- 🖥️ `onboard_deploy_wo_GMR/` — on-board variant that streams retargeting from a host.
-- ✋ [`brainco/`](deploy/brainco/BRAINCO.md) — BrainCo dexterous-hand tracking variant.
+Key design and experiment documents:
+- [`docs/RL_STAGE1.md`](docs/RL_STAGE1.md) — Stage-1 right-wrist residual PPO design, runbook, and JAX/MJX pitfalls
+- [`docs/LATENT_SR_COMPARISON.md`](docs/LATENT_SR_COMPARISON.md) — 1,000-ball `SR@2.5m` comparison against LATENT & root-cause analysis
+- [`docs/RL_STAGE3_PLAN.md`](docs/RL_STAGE3_PLAN.md) — Stage-3 architecture plan for overcoming wrist-only authority limits
+- [`docs/TENNIS_STATE_MACHINE_PLAN.md`](docs/TENNIS_STATE_MACHINE_PLAN.md) — State-machine design for tennis interception
+- [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) — Technical overview of the Humanoid-GPT base stack
 
 ---
 
-## 📁 Project Structure
+## 🙏 Upstream Credit & Citation
 
-```
-Humanoid-GPT/
-├── 📂 tracking/   # Inference core: constants, infer_utils, ONNX policy wrapper (policy.py),
-│                  # keypoint conversion (convert_qpos2kpt.py) and tracking metrics
-├── 📂 scripts/    # inference.py · eval_parallel.py · vis.py · app.py (gradio demo)
-├── 📂 deploy/     # Real-robot deployment — see deploy/DEPLOY.md
-│   ├── onboard_deploy/        # On-board (Jetson) SSH deployment
-│   ├── onboard_deploy_wo_GMR/ # On-board variant with host-side retargeting
-│   └── brainco/               # BrainCo dexterous-hand tracking variant
-├── 📂 projects/   # Optional side modules
-│   ├── hme/                  # Harmonic Motion Encoder (Periodic Autoencoder)
-│   ├── gqs/                  # General Quality Selection (physics + diversity scoring)
-│   └── transformer/          # Transformer tracking policy (inference / deploy)
-├── 📂 utils/      # MuJoCo / MJX simulation, transforms, video rendering
-└── 📂 storage/    # Assets, configs, sample trajectory, released checkpoints
-```
-
----
-
-## 📚 Citation
+This project is built on **[Humanoid-GPT: Scaling Data and Structure for Zero-Shot Motion Tracking (CVPR 2026)](https://github.com/GalaxyGeneralRobotics/Humanoid-GPT)**, [MuJoCo / MJX](https://mujoco.org/), [JAX / Flax](https://github.com/jax-ml/jax), and the [Unitree G1](https://www.unitree.com/) platform.
 
 ```bibtex
 @article{humanoid-gpt26,
@@ -171,8 +160,6 @@ Humanoid-GPT/
 }
 ```
 
----
+## 📄 License
 
-## 📄 License · Acknowledgments
-
-Licensed under **Apache 2.0**. Built on top of [MuJoCo](https://mujoco.org/), [Brax](https://github.com/google/brax) and the [Unitree](https://www.unitree.com/) G1 platform.
+Licensed under the [Apache License 2.0](LICENSE).
